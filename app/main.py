@@ -18,4 +18,4 @@ app.include_router(invoice_routes.router)
 def home():
     return {
         "message": "Welcome to AI Invoice Management System"
-    }
+}
