@@ -40,3 +40,22 @@ def create_invoice(
 def get_all_invoices(db: Session = Depends(get_db)):
     invoices = db.query(Invoice).all()
     return invoices
+
+
+# GET - Retrieve invoice by ID
+@router.get("/{invoice_id}", response_model=InvoiceResponse)
+def get_invoice_by_id(
+    invoice_id: int,
+    db: Session = Depends(get_db)
+):
+    invoice = db.query(Invoice).filter(
+        Invoice.id == invoice_id
+    ).first()
+
+    if invoice is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Invoice not found"
+        )
+
+    return invoice
