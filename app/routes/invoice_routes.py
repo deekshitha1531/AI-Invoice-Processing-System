@@ -59,3 +59,56 @@ def get_invoice_by_id(
         )
 
     return invoice
+
+
+
+# PUT - Update an existing invoice
+@router.put("/{invoice_id}", response_model=InvoiceResponse)
+def update_invoice(
+    invoice_id: int,
+    updated_data: InvoiceCreate,
+    db: Session = Depends(get_db)
+):
+    invoice = db.query(Invoice).filter(
+        Invoice.id == invoice_id
+    ).first()
+
+    if invoice is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Invoice not found"
+        )
+
+    for key, value in updated_data.model_dump().items():
+        setattr(invoice, key, value)
+
+    db.commit()
+    db.refresh(invoice)
+
+    return invoice
+
+
+
+
+# DELETE - Delete an invoice
+@router.delete("/{invoice_id}")
+def delete_invoice(
+    invoice_id: int,
+    db: Session = Depends(get_db)
+):
+    invoice = db.query(Invoice).filter(
+        Invoice.id == invoice_id
+    ).first()
+
+    if invoice is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Invoice not found"
+        )
+
+    db.delete(invoice)
+    db.commit()
+
+    return {
+        "message": "Invoice deleted successfully"
+    }
