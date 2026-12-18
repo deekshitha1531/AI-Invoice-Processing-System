@@ -3,3 +3,4 @@ venv/
 invoice_env/
 __pycache__/
 *.pyc
+app/uploads/
