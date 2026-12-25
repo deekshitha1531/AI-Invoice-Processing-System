@@ -65,3 +65,35 @@ async def upload_document(file: UploadFile = File(...)):
         "original_filename": file.filename,
         "stored_filename": unique_filename
     }
+
+
+
+# POST - Extract text from an uploaded document
+@router.post("/extract-text/{filename}")
+def extract_document_text(filename: str):
+
+    # Import OCR function when needed
+    from app.ocr import extract_text
+
+    # Locate uploaded document
+    file_path = UPLOAD_DIR / filename
+
+    if not file_path.is_file() or file_path.parent != UPLOAD_DIR:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found"
+        )
+
+    # Extract text
+    extracted_text = extract_text(str(file_path))
+
+    if not extracted_text.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="No text could be extracted from the document"
+        )
+
+    return {
+        "filename": filename,
+        "extracted_text": extracted_text
+    }
